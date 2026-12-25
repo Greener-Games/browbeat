@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Ink is the eyebrow colour. All type is ink on a bright flat ground. */
+  --color-ink: #2b1420;
+  --color-paper: #fff;
+  --color-tone-sun: #ffd02e;
+  --color-tone-pink: #ff9ccb;
+  --color-tone-mint: #7fe0b5;
+  --color-tone-tangerine: #ff9457;
+  --color-tone-lime: #c9e85c;
+  --color-tone-sky: #8fd3ff;
+  --color-tone-lilac: #c9b0ff;
+
+  /* Verdicts. Always paired with a word, a sound and the brows, never colour alone. */
+  --color-correct: #2fce7c;
+  --color-pass: #ff7a68;
+  --font-display: 'Passion One', 'Arial Narrow', sans-serif;
+  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-tone-sun text-ink font-sans text-lg antialiased;
+
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2 {
+    @apply font-display font-normal;
+
+    line-height: 0.95;
+  }
+
+  h2 {
+    @apply text-3xl;
+  }
+
+  button,
+  label:has(input[type='radio']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  /* Headings take focus from script to announce a new screen; they aren't controls. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  [data-tone] {
+    --tone: var(--color-tone-sun);
+  }
+
+  [data-tone='pink'] {
+    --tone: var(--color-tone-pink);
+  }
+
+  [data-tone='mint'] {
+    --tone: var(--color-tone-mint);
+  }
+
+  [data-tone='tangerine'] {
+    --tone: var(--color-tone-tangerine);
+  }
+
+  [data-tone='lime'] {
+    --tone: var(--color-tone-lime);
+  }
+
+  [data-tone='sky'] {
+    --tone: var(--color-tone-sky);
+  }
+
+  [data-tone='lilac'] {
+    --tone: var(--color-tone-lilac);
+  }
+}
+
+@layer components {
+  .key {
+    @apply bg-ink text-paper inline-flex min-h-14 items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-xl leading-tight font-extrabold;
+
+    &:active {
+      background: color-mix(in oklab, var(--color-ink), white 22%);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .quiet {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 px-2 font-bold underline decoration-2 underline-offset-4;
+  }
+
+  .icon-key {
+    @apply inline-flex size-11 shrink-0 items-center justify-center;
+  }
+
+  .field {
+    @apply border-ink bg-paper w-full rounded-xl border-[3px] px-4 py-3;
+
+    &::placeholder {
+      color: #7a6470;
+      opacity: 1;
+    }
+  }
+
+  .field-label {
+    @apply mb-1.5 block font-bold;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
