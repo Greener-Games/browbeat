@@ -5,7 +5,7 @@
 
 ---
 
-# Project Map: Browbeat
+# Project Map: So Close
 
 - `src/services/round.service.ts` holds every rule of a round as pure functions (`Round` in, `Round` out). Change rules here, with a test in `tests/`, never in a component.
 - `src/services/tilt.service.ts` turns `beta`/`gamma` into "where is up". Never compare raw `beta` or `gamma`: they jump by 180 degrees in the exact pose this game is held in.

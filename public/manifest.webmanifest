@@ -1,6 +1,6 @@
 {
-  "name": "Browbeat",
-  "short_name": "Browbeat",
+  "name": "So Close",
+  "short_name": "So Close",
   "description": "A quick guessing game for one phone. Describe it, act it out, beat the clock.",
   "start_url": "./",
   "display": "standalone",

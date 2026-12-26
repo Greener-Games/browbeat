@@ -2,7 +2,7 @@
   <div class="home">
     <header class="intro">
       <BrowPair mood="raised" class="intro-brows" />
-      <h1 ref="heading" tabindex="-1">Browbeat</h1>
+      <h1 ref="heading" tabindex="-1">So Close</h1>
       <p>
         Describe it, act it out or do the voice. Get them to guess as many as you can before time's
         up.

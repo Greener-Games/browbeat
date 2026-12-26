@@ -1,4 +1,4 @@
-# Browbeat
+# So Close
 
 A quick guessing game for one phone. One side sees the card and describes it or acts it out, the other side guesses, and you beat the clock.
 

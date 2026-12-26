@@ -1,6 +1,6 @@
 import { logger } from '@/utils/logger';
 
-const PREFIX = 'browbeat:';
+const PREFIX = 'so-close:';
 
 /** Reads saved JSON. Returns null when nothing usable is stored, so callers can fall back. */
 export function loadJson<T>(key: string, isValid: (value: unknown) => value is T): T | null {
