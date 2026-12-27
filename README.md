@@ -54,4 +54,4 @@ Copy a file in `src/data/decks/`, then add it to `index.ts`. Tests check that ea
 
 ## Hosting
 
-`netlify.toml` holds the build settings for Netlify. Link the repo to the Netlify site to deploy on every push to `main`.
+`netlify.toml` holds the build settings for Netlify. GitHub Actions deploys every push to `main` once the tests pass, using the `NETLIFY_AUTH_TOKEN` Actions secret. Without that secret, the deploy is skipped.
