@@ -4,12 +4,11 @@ import * as audio from '@/services/audio.service';
 import { buzz } from '@/services/motion.service';
 import * as rules from '@/services/round.service';
 import { useSettingsStore } from '@/stores/settings.store';
-import type { CardResult, Mood, Outcome, Round } from '@/types/game';
+import type { CardResult, Outcome, Round } from '@/types/game';
 
 const TICK_MS = 50;
 const SENSOR_WAIT_MS = 1500;
 const LAST_SECONDS = 5;
-const WORRIED_SECONDS = 10;
 const TIME_UP_PAUSE_MS = 1600;
 
 /** Runs a live round: the clock, tilts, taps, sound and buzzes. */
@@ -29,12 +28,8 @@ export function useRound(cards: string[], onFinish: (results: CardResult[]) => v
   const verdict = computed<Outcome | null>(() =>
     round.value.phase === 'verdict' ? (round.value.results.at(-1)?.outcome ?? null) : null,
   );
-  const mood = computed<Mood>(() => {
-    if (verdict.value) return verdict.value === 'correct' ? 'raised' : 'furrowed';
-    if (round.value.phase === 'over') return 'raised';
-    const isClose = round.value.phase === 'playing' && secondsLeft.value <= WORRIED_SECONDS;
-    return isClose ? 'worried' : 'calm';
-  });
+  /** How far the two bars have closed in: 0 at the start, 1 when they meet. */
+  const timeGone = computed(() => 1 - round.value.remainingMs / (settings.seconds * 1000));
 
   function ifSoundOn(play: () => void): void {
     if (settings.soundOn) play();
@@ -132,7 +127,7 @@ export function useRound(cards: string[], onFinish: (results: CardResult[]) => v
     secondsLeft,
     countdown,
     verdict,
-    mood,
+    timeGone,
     usesTilt,
     sensorMissing,
     stageTurn: tilt.stageTurn,

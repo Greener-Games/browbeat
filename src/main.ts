@@ -1,9 +1,8 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 
-import '@fontsource/passion-one/latin-400.css';
-import '@fontsource/passion-one/latin-ext-400.css';
-import '@fontsource-variable/sofia-sans';
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/figtree';
 import '@/assets/main.css';
 
 import App from '@/App.vue';

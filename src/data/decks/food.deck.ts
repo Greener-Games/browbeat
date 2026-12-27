@@ -3,9 +3,6 @@ import type { Deck } from '@/types/game';
 export const foodDeck: Deck = {
   id: 'food',
   name: 'Food and drink',
-  blurb: 'Do not play this one hungry',
-  tone: 'mint',
-  mood: 'raised',
   cards: [
     'Spaghetti',
     'Pizza',

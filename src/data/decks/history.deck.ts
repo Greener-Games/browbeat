@@ -3,9 +3,6 @@ import type { Deck } from '@/types/game';
 export const historyDeck: Deck = {
   id: 'history',
   name: 'People from history',
-  blurb: 'Long gone, still famous',
-  tone: 'tangerine',
-  mood: 'worried',
   cards: [
     'Cleopatra',
     'Julius Caesar',

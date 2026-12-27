@@ -1,10 +1,12 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DECKS } from '@/data/decks';
-import { MAX_CARD_LENGTH, parseCards, useDecksStore } from '@/stores/decks.store';
+import { ALL_DECKS, MIXED_DECK, SERIES } from '@/data/series';
+import { useDecksStore } from '@/stores/decks.store';
 import { useGameStore } from '@/stores/game.store';
 
-describe.each(DECKS)('$name deck', ({ cards }) => {
+const MAX_CARD_LENGTH = 32;
+
+describe.each(ALL_DECKS)('$name deck', ({ cards }) => {
   it('has enough cards, no repeats, and nothing too long to read', () => {
     expect(cards.length).toBeGreaterThanOrEqual(50);
     expect(new Set(cards).size).toBe(cards.length);
@@ -13,11 +15,13 @@ describe.each(DECKS)('$name deck', ({ cards }) => {
 });
 
 it('gives every deck its own id', () => {
-  expect(new Set(DECKS.map((deck) => deck.id)).size).toBe(DECKS.length);
+  expect(new Set(ALL_DECKS.map((deck) => deck.id)).size).toBe(ALL_DECKS.length);
 });
 
-it('tidies typed cards', () => {
-  expect(parseCards(' Dave \n\nDave\nThe dog\n')).toEqual(['Dave', 'The dog']);
+it('leaves seasonal cards out of the mix', () => {
+  const seasonal = SERIES.find((series) => series.id === 'seasonal')!;
+  expect(seasonal.decks[0].cards).toContain('Mince pie');
+  expect(MIXED_DECK.cards).not.toContain('Mince pie');
 });
 
 describe('between rounds', () => {
@@ -29,15 +33,16 @@ describe('between rounds', () => {
   it('deals unseen cards first, then starts over once everything has come up', () => {
     const decks = useDecksStore();
     const game = useGameStore();
-    decks.saveCustomCards(['a', 'b', 'c', 'd', 'e']);
-    game.chooseDeck('custom');
+    game.chooseDeck('animals');
+    const deck = game.deck!;
+    const [first, second, ...rest] = deck.cards;
     game.finish([
-      { card: 'a', outcome: 'correct' },
-      { card: 'b', outcome: 'pass' },
+      { card: first, outcome: 'correct' },
+      { card: second, outcome: 'pass' },
     ]);
-    expect(game.deal().slice(0, 3).sort()).toEqual(['c', 'd', 'e']);
-    game.finish(['c', 'd', 'e'].map((card) => ({ card, outcome: 'pass' as const })));
-    expect(decks.seenCards.custom).toEqual(['c', 'd', 'e']);
+    expect(game.deal().slice(-2).sort()).toEqual([first, second].sort());
+    game.finish(rest.map((card) => ({ card, outcome: 'pass' as const })));
+    expect(decks.seenCards.animals).toEqual(rest);
   });
 
   it('lets a misread tilt be corrected', () => {

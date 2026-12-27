@@ -3,9 +3,6 @@ import type { Deck } from '@/types/game';
 export const christmasDeck: Deck = {
   id: 'christmas',
   name: 'Christmas',
-  blurb: 'For anyone in a paper crown',
-  tone: 'mint',
-  mood: 'calm',
   cards: [
     'Father Christmas',
     'Rudolph',

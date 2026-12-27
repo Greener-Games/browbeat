@@ -1,9 +1,18 @@
 import type { RouteRecordRaw } from 'vue-router';
 import { createRouter, createWebHistory } from 'vue-router';
+import { useDecksStore } from '@/stores/decks.store';
 import { useGameStore } from '@/stores/game.store';
 
 const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
+  {
+    path: '/decks/:id',
+    name: 'setup',
+    component: () => import('@/views/SetupView.vue'),
+    props: true,
+    beforeEnter: (to) =>
+      useDecksStore().findDeck(String(to.params.id)) !== undefined || { name: 'home' },
+  },
   {
     path: '/play',
     name: 'play',

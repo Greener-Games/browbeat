@@ -1,16 +1,14 @@
-/** What the eyebrows are doing. They're the game's only character, so they carry its reactions. */
-export type Mood = 'calm' | 'raised' | 'furrowed' | 'worried';
-
-/** Tile and card colours. Each maps to a `--color-tone-*` token in main.css. */
-export type Tone = 'sun' | 'pink' | 'mint' | 'tangerine' | 'lime' | 'sky' | 'lilac';
-
 export interface Deck {
   id: string;
   name: string;
-  blurb: string;
-  tone: Tone;
-  mood: Mood;
   cards: string[];
+}
+
+/** A group of decks that folds open on the home screen. */
+export interface Series {
+  id: string;
+  name: string;
+  decks: Deck[];
 }
 
 /** `timeout` is the card still showing when the clock hit zero. */

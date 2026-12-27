@@ -1,46 +1,45 @@
 <template>
-  <div class="results" :data-tone="game.deck?.tone">
+  <div class="results">
     <header>
-      <BrowPair :mood="score > 0 ? 'raised' : 'worried'" class="score-brows">
-        <span class="score">{{ score }}</span>
-      </BrowPair>
-      <h1 ref="heading" tabindex="-1">{{ title }}</h1>
+      <span class="score">
+        <GapDisc class="score-disc" />
+        <span class="score-number" aria-hidden="true">{{ score }}</span>
+      </span>
+      <h1 ref="heading" tabindex="-1">
+        <span class="sr-only">{{ score }} </span>{{ title }}
+      </h1>
     </header>
 
-    <div class="actions">
-      <button type="button" class="key" @click="playAgain">
-        <RotateCcw aria-hidden="true" />Next player, same deck
-      </button>
-      <RouterLink :to="{ name: 'home' }" class="quiet">Choose another deck</RouterLink>
-    </div>
+    <div class="sheet">
+      <template v-if="results.length">
+        <p>Wrong result? Tap a card to change it.</p>
+        <ul role="list">
+          <li v-for="(result, index) in results" :key="result.card">
+            <button
+              type="button"
+              class="row"
+              :class="{ 'is-correct': result.outcome === 'correct' }"
+              @click="game.toggleResult(index)"
+            >
+              <GapDisc :split="result.outcome !== 'correct'" />
+              <span class="row-card">{{ result.card }}</span>
+              <span class="row-outcome">{{ OUTCOME_LABELS[result.outcome] }}</span>
+            </button>
+          </li>
+        </ul>
+      </template>
 
-    <section v-if="results.length" aria-labelledby="cards-title">
-      <h2 id="cards-title">What came up</h2>
-      <p>Tilt misread? Tap a card to change it.</p>
-      <ul role="list">
-        <li v-for="(result, index) in results" :key="result.card">
-          <button
-            type="button"
-            class="row"
-            :class="{ 'is-correct': result.outcome === 'correct' }"
-            @click="game.toggleResult(index)"
-          >
-            <Check v-if="result.outcome === 'correct'" aria-hidden="true" />
-            <Timer v-else-if="result.outcome === 'timeout'" aria-hidden="true" />
-            <X v-else aria-hidden="true" />
-            <span class="row-card">{{ result.card }}</span>
-            <span>{{ OUTCOME_LABELS[result.outcome] }}</span>
-          </button>
-        </li>
-      </ul>
-    </section>
+      <div class="actions">
+        <button type="button" class="key" @click="playAgain">Next player</button>
+        <RouterLink :to="{ name: 'home' }" class="quiet">Choose another deck</RouterLink>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { Check, RotateCcw, Timer, X } from '@lucide/vue';
-  import BrowPair from '@/components/BrowPair.vue';
+  import GapDisc from '@/components/GapDisc.vue';
   import { useScreenHeading } from '@/composables/useScreenHeading';
   import { useStartRound } from '@/composables/useStartRound';
   import { useGameStore } from '@/stores/game.store';
@@ -58,10 +57,7 @@
 
   const results = computed(() => game.results ?? []);
   const score = computed(() => game.score);
-  const title = computed(() => {
-    if (score.value === 0) return 'None this time';
-    return score.value === 1 ? '1 right answer' : `${score.value} right answers`;
-  });
+  const title = computed(() => (score.value === 1 ? 'right answer' : 'right answers'));
 
   function playAgain(): void {
     if (game.deck) void startRound(game.deck.id);
@@ -70,71 +66,107 @@
 
 <style scoped>
   .results {
+    display: flex;
+    flex-direction: column;
     min-height: 100dvh;
-    padding-block: max(3rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-bottom));
-    padding-inline: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
-    background: var(--tone);
+    background: var(--color-blue);
+  }
 
-    & > * {
-      max-width: 34rem;
-      margin-inline: auto;
-    }
+  header,
+  .sheet > * {
+    width: min(100%, 30rem);
+    margin-inline: auto;
   }
 
   header {
-    text-align: center;
-
-    & h1 {
-      margin-block-start: 0.5rem;
-      font-size: 2.25rem;
-    }
-  }
-
-  .score-brows {
-    --brow-width: clamp(5.5rem, 27vw, 9rem);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: max(2rem, env(safe-area-inset-top)) 1.25rem 1.5rem;
   }
 
   .score {
-    display: block;
-    min-width: 1.2ch;
-    font-family: var(--font-display);
-    font-size: 7rem;
-    line-height: 0.8;
-    text-align: center;
+    display: grid;
+    flex: none;
+    place-items: center;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
   }
 
-  .actions {
-    display: grid;
-    gap: 0.5rem;
-    margin-block: 1.75rem 2.25rem;
+  .score-disc {
+    --size: 8.5rem;
+    --gap: 0rem;
+    --start: var(--color-red);
+    --end: var(--color-pink);
+  }
+
+  .score-number {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 8vw, 2.25rem);
+    font-weight: 900;
+    color: var(--color-paper);
+  }
+
+  .sheet {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.5rem max(1.5rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-bottom));
+    background: var(--color-paper);
+    border-start-start-radius: 2rem;
+    border-start-end-radius: 2rem;
   }
 
   ul {
-    margin-block-start: 0.75rem;
-    border-block-start: 3px solid var(--color-ink);
+    margin-block: 0.5rem 1.5rem;
+  }
+
+  li + li {
+    border-block-start: 1px solid var(--color-line);
   }
 
   .row {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.875rem;
     align-items: center;
     width: 100%;
     min-height: 3.25rem;
-    padding: 0.5rem 0.25rem;
+    padding-block: 0.4rem;
+    color: var(--color-ink);
     text-align: start;
-    border-block-end: 1px solid color-mix(in srgb, var(--color-ink), transparent 60%);
 
-    & svg {
-      flex: none;
+    & .disc {
+      color: var(--color-red);
+    }
+
+    &.is-correct .disc {
+      color: var(--color-blue);
     }
   }
 
   .row-card {
     flex: 1;
-    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
-  .is-correct .row-card {
-    font-weight: 800;
+  .row-outcome {
+    flex: none;
+    font-size: 0.95rem;
+    color: var(--color-ink-soft);
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-start: auto;
   }
 </style>

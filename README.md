@@ -6,7 +6,7 @@ Built with Vue 3, TypeScript, Pinia, Vue Router and Tailwind CSS 4, from [Vue_Te
 
 ## How to play
 
-Pick a deck, a round length and how you want to hold the phone:
+Open a series, pick a deck, then choose a round length and how you want to hold the phone:
 
 - **In your hand** (default): the person holding the phone sees the card and gives the clues. They press **Got it** or **Pass**.
 - **On your forehead**: the guesser holds the phone sideways on their forehead, facing everyone else. The countdown starts when it's still. Tilt the screen to the floor for a correct guess, or to the ceiling to pass, then come back level for the next card.
@@ -39,18 +39,18 @@ Motion sensors only work over HTTPS, so test tilting on a deployed build rather 
 ```text
 src/
   types/        Game types
-  data/decks/   One file per deck
+  data/         Series, and one file per deck
   services/     Round rules, tilt maths, sound, sensors, storage (no Vue code)
-  stores/       Pinia: settings, decks and seen cards, the current game
+  stores/       Pinia: settings, seen cards, the current game
   composables/  Live round, sensor, text fitting, wake lock
-  components/   Eyebrows, deck tiles, dialogs
-  views/        Home, Play, Results
+  components/   Folding series, the split disc, card text
+  views/        Home, Setup, Play, Results
 tests/          Vitest
 ```
 
 ### Adding a deck
 
-Copy a file in `src/data/decks/`, then add it to `index.ts`. Tests check that each deck has at least 50 cards, no repeats and nothing too long to read.
+Copy a file in `src/data/decks/`, then add it to a series in `src/data/series.ts`. A new series also needs two colours in `SeriesFold.vue`. Tests check that each deck has at least 50 cards, no repeats and nothing too long to read.
 
 ## Hosting
 

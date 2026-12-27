@@ -28,7 +28,8 @@
     min-height: 0;
     overflow: hidden;
     font-family: var(--font-display);
-    line-height: 0.95;
+    font-weight: 900;
+    line-height: 1.08;
     text-align: center;
     text-wrap: balance;
   }

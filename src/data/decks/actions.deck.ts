@@ -3,9 +3,6 @@ import type { Deck } from '@/types/game';
 export const actionsDeck: Deck = {
   id: 'actions',
   name: 'Act it out',
-  blurb: 'No talking, only flailing',
-  tone: 'tangerine',
-  mood: 'furrowed',
   cards: [
     'Brushing your teeth',
     'Walking a very strong dog',

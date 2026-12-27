@@ -1,22 +1,20 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Ink is the eyebrow colour. All type is ink on a bright flat ground. */
-  --color-ink: #2b1420;
+  /* Flat, loud colour. Ink type everywhere except on blue and ink, which take paper. */
+  --color-ink: #1b0a2a;
+  --color-ink-soft: #6a5872;
+  --color-line: #e6d9e4;
   --color-paper: #fff;
-  --color-tone-sun: #ffd02e;
-  --color-tone-pink: #ff9ccb;
-  --color-tone-mint: #7fe0b5;
-  --color-tone-tangerine: #ff9457;
-  --color-tone-lime: #c9e85c;
-  --color-tone-sky: #8fd3ff;
-  --color-tone-lilac: #c9b0ff;
+  --color-pink: #ffc4e1;
+  --color-yellow: #ffc21a;
+  --color-green: #19c290;
 
-  /* Verdicts. Always paired with a word, a sound and the brows, never colour alone. */
-  --color-correct: #2fce7c;
-  --color-pass: #ff7a68;
-  --font-display: 'Passion One', 'Arial Narrow', sans-serif;
-  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  /* The two halves of the logo. Red is always pass and blue is always correct. */
+  --color-red: #ff4a36;
+  --color-blue: #2f45f5;
+  --font-display: 'Unbounded Variable', 'Arial Black', sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -25,7 +23,7 @@
   }
 
   body {
-    @apply bg-tone-sun text-ink font-sans text-lg antialiased;
+    @apply bg-pink text-ink font-sans text-lg antialiased;
 
     overflow-wrap: break-word;
     -webkit-tap-highlight-color: transparent;
@@ -33,13 +31,9 @@
 
   h1,
   h2 {
-    @apply font-display font-normal;
+    @apply font-display;
 
-    line-height: 0.95;
-  }
-
-  h2 {
-    @apply text-3xl;
+    line-height: 1.08;
   }
 
   button,
@@ -56,47 +50,29 @@
   [tabindex='-1']:focus-visible {
     outline: none;
   }
-
-  [data-tone] {
-    --tone: var(--color-tone-sun);
-  }
-
-  [data-tone='pink'] {
-    --tone: var(--color-tone-pink);
-  }
-
-  [data-tone='mint'] {
-    --tone: var(--color-tone-mint);
-  }
-
-  [data-tone='tangerine'] {
-    --tone: var(--color-tone-tangerine);
-  }
-
-  [data-tone='lime'] {
-    --tone: var(--color-tone-lime);
-  }
-
-  [data-tone='sky'] {
-    --tone: var(--color-tone-sky);
-  }
-
-  [data-tone='lilac'] {
-    --tone: var(--color-tone-lilac);
-  }
 }
 
 @layer components {
+  .page {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 32rem);
+    min-height: 100dvh;
+    padding-block: max(1.5rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-bottom));
+    padding-inline: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    margin-inline: auto;
+  }
+
   .key {
-    @apply bg-ink text-paper inline-flex min-h-14 items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-xl leading-tight font-extrabold;
+    @apply bg-ink text-paper inline-flex min-h-16 items-center justify-center rounded-full px-8 py-3 text-xl leading-tight font-extrabold;
 
     &:active {
       background: color-mix(in oklab, var(--color-ink), white 22%);
     }
 
     &:disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
+      cursor: progress;
+      opacity: 0.6;
     }
   }
 
@@ -106,19 +82,6 @@
 
   .icon-key {
     @apply inline-flex size-11 shrink-0 items-center justify-center;
-  }
-
-  .field {
-    @apply border-ink bg-paper w-full rounded-xl border-[3px] px-4 py-3;
-
-    &::placeholder {
-      color: #7a6470;
-      opacity: 1;
-    }
-  }
-
-  .field-label {
-    @apply mb-1.5 block font-bold;
   }
 }
 

@@ -3,10 +3,28 @@
     class="stage"
     :data-style="usesTilt ? 'forehead' : 'hand'"
     :data-turn="stageTurn"
-    :data-tone="deck.tone"
     :data-state="stageState"
   >
     <h1 class="sr-only">{{ deck.name }} round</h1>
+
+    <div class="top">
+      <span>{{ scoreOf(round.results) }} right</span>
+      <button
+        v-if="round.phase === 'playing'"
+        type="button"
+        class="icon-key"
+        aria-label="Pause"
+        @click="pause"
+      >
+        <Pause aria-hidden="true" fill="currentColor" />
+      </button>
+    </div>
+
+    <div class="timer">
+      <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
+      <span class="clock">{{ secondsLeft }}</span>
+      <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
+    </div>
 
     <div v-if="round.phase === 'ready'" class="ready">
       <p class="big">{{ readyTitle }}</p>
@@ -19,33 +37,24 @@
         <button type="button" class="quiet" @click="quit">Quit round</button>
       </div>
     </div>
-
     <CardText v-else :text="stageText" />
-
-    <div class="foot">
-      <BrowPair :mood="mood" class="stage-brows">
-        <span class="clock" :class="{ 'is-idle': !isClockVisible }">{{ secondsLeft }}</span>
-      </BrowPair>
-    </div>
 
     <div v-if="!usesTilt && round.phase !== 'ready'" class="answers">
       <button type="button" class="answer answer-pass" @click="submit('pass')">
-        <X :size="30" aria-hidden="true" />Pass
+        <X :size="32" :stroke-width="3.5" aria-hidden="true" />Pass
       </button>
       <button type="button" class="answer answer-correct" @click="submit('correct')">
-        <Check :size="30" aria-hidden="true" />Got it
+        <Check :size="32" :stroke-width="3.5" aria-hidden="true" />Got it
       </button>
     </div>
 
-    <button
-      v-if="round.phase === 'playing' || round.phase === 'verdict'"
-      type="button"
-      class="pause"
-      aria-label="Pause"
-      @click="pause"
-    >
-      <Pause aria-hidden="true" />
-    </button>
+    <div v-if="verdict" class="verdict">
+      <GapDisc class="verdict-disc" :split="verdict === 'pass'" />
+      <span class="verdict-text">{{ verdict === 'correct' ? 'Got it!' : 'Pass' }}</span>
+    </div>
+    <div v-if="round.phase === 'over'" class="verdict">
+      <span class="verdict-text">{{ round.remainingMs > 0 ? 'Deck done!' : 'Time!' }}</span>
+    </div>
   </div>
 </template>
 
@@ -53,11 +62,12 @@
   import { computed } from 'vue';
   import { useRouter } from 'vue-router';
   import { Check, Pause, X } from '@lucide/vue';
-  import BrowPair from '@/components/BrowPair.vue';
+  import GapDisc from '@/components/GapDisc.vue';
   import CardText from '@/components/play/CardText.vue';
   import { useRound } from '@/composables/useRound';
   import { useWakeLock } from '@/composables/useWakeLock';
   import { leaveStage } from '@/services/motion.service';
+  import { scoreOf } from '@/services/round.service';
   import { useGameStore } from '@/stores/game.store';
   import { useSettingsStore } from '@/stores/settings.store';
 
@@ -75,7 +85,7 @@
     secondsLeft,
     countdown,
     verdict,
-    mood,
+    timeGone,
     usesTilt,
     sensorMissing,
     stageTurn,
@@ -89,14 +99,12 @@
   });
 
   const isResuming = computed(() => round.value.results.length > 0);
-  const isClockVisible = computed(() => round.value.phase !== 'over');
+  const barWidth = computed(() => `${Math.min(1, timeGone.value) * 100}%`);
 
   const stageState = computed(() => verdict.value ?? round.value.phase);
 
   const stageText = computed(() => {
     if (round.value.phase === 'countdown') return String(countdown.value);
-    if (round.value.phase === 'over') return round.value.remainingMs > 0 ? 'Deck done!' : 'Time!';
-    if (verdict.value) return verdict.value === 'correct' ? 'Got it!' : 'Pass';
     return card.value;
   });
 
@@ -137,24 +145,12 @@
     flex-direction: column;
     width: 100dvw;
     height: 100dvh;
-    padding: 0.75rem var(--pad);
+    padding-block: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-bottom));
     overflow: hidden;
     touch-action: manipulation;
     user-select: none;
-    background: var(--tone);
+    background: var(--color-pink);
     transform: translate(-50%, -50%);
-
-    &[data-state='correct'] {
-      background: var(--color-correct);
-    }
-
-    &[data-state='pass'] {
-      background: var(--color-pass);
-    }
-
-    &[data-state='over'] {
-      background: var(--color-paper);
-    }
   }
 
   /* Rotation lock is on, or not possible: draw the landscape picture sideways ourselves. */
@@ -162,6 +158,7 @@
     .stage[data-style='forehead'] {
       width: 100dvh;
       height: 100dvw;
+      padding-block: 0.75rem;
       transform: translate(-50%, -50%) rotate(90deg);
 
       &[data-turn='anticlockwise'] {
@@ -170,10 +167,64 @@
     }
   }
 
-  @media (orientation: portrait) {
-    [data-style='hand'] .stage-brows {
-      --brow-width: 27vw;
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding-inline: calc(var(--pad) + 0.25rem) var(--pad);
+    font-weight: 700;
+  }
+
+  /* Two bars close in on the number, and meet it when time is up. */
+  .timer {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    height: clamp(3rem, 15vmin, 4rem);
+  }
+
+  .bar {
+    display: flex;
+    flex: 1;
+    height: 100%;
+
+    & > span {
+      background: var(--color-ink);
     }
+
+    &:last-child {
+      justify-content: flex-end;
+    }
+  }
+
+  .clock {
+    min-width: 2.2ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 13.5vmin, 3.5rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-align: center;
+  }
+
+  /* The score is for whoever gives the clues; on a forehead the card needs the room. */
+  .stage[data-style='forehead'] .top {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline: 0;
+    justify-content: flex-end;
+    min-height: clamp(3rem, 15vmin, 4rem);
+    color: var(--color-paper);
+    mix-blend-mode: difference;
+
+    & > span {
+      display: none;
+    }
+  }
+
+  .card-text {
+    margin-inline: var(--pad);
   }
 
   .ready {
@@ -184,19 +235,19 @@
     align-items: center;
     justify-content: center;
     min-height: 0;
+    padding-inline: var(--pad);
     text-align: center;
   }
 
   .big {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 9vmax, 6rem);
-    line-height: 0.9;
+    font-size: clamp(2rem, 9vmin, 3.5rem);
+    font-weight: 900;
+    line-height: 1.05;
   }
 
   .help {
-    max-width: 44ch;
-    font-size: 1.15rem;
-    line-height: 1.3;
+    max-width: 40ch;
   }
 
   .actions {
@@ -205,76 +256,104 @@
     gap: 0.5rem 1.25rem;
     align-items: center;
     justify-content: center;
+    margin-block-start: 0.5rem;
   }
 
-  /* In forehead rounds this sits just above the guesser's real eyebrows. */
-  .foot {
+  /* The logo, as the two answers. */
+  .answers {
     display: flex;
     flex: none;
-    justify-content: center;
-    padding-block: 0.5rem 0.25rem;
-  }
-
-  .stage-brows {
-    --brow-width: clamp(6.5rem, 21vmax, 15rem);
-
-    gap: clamp(0.75rem, 3vmax, 2rem);
-  }
-
-  .clock {
-    display: block;
-    min-width: 2ch;
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 7vmax, 5rem);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    text-align: center;
-
-    &.is-idle {
-      visibility: hidden;
-    }
-  }
-
-  .answers {
-    display: grid;
-    flex: none;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    padding-block: 0.5rem max(0.25rem, env(safe-area-inset-bottom));
+    gap: 0.5rem;
+    width: min(100%, 34rem);
+    padding-inline: var(--pad);
+    margin-inline: auto;
   }
 
   .answer {
     display: flex;
-    gap: 0.5rem;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
     align-items: center;
     justify-content: center;
-    min-height: clamp(3.5rem, 17dvh, 8.5rem);
-    font-size: 1.6rem;
-    font-weight: 800;
-    border: 3px solid var(--color-ink);
-    border-radius: 1rem;
+    height: clamp(4.5rem, 23dvh, 12rem);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
 
-    &:active {
+  .answer-pass {
+    background: var(--color-red);
+    border-start-start-radius: 6rem;
+    border-end-start-radius: 6rem;
+  }
+
+  .answer-correct {
+    color: var(--color-paper);
+    background: var(--color-blue);
+    border-start-end-radius: 6rem;
+    border-end-end-radius: 6rem;
+  }
+
+  @media (height <= 30rem) {
+    .answer {
+      flex-direction: row;
+    }
+  }
+
+  .verdict {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--color-blue);
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    [data-state='pass'] & {
+      background: var(--color-red);
+    }
+
+    [data-state='over'] & {
       color: var(--color-paper);
       background: var(--color-ink);
     }
   }
 
-  .answer-pass {
-    background: var(--color-pass);
+  .verdict-disc {
+    --size: 80vmin;
+    --gap: 16vmin;
+    --start: var(--color-red);
+    --end: var(--color-pink);
+
+    animation: snap 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
+
+    [data-state='pass'] & {
+      --start: var(--color-pink);
+
+      animation-name: spring;
+    }
   }
 
-  .answer-correct {
-    background: var(--color-correct);
+  @keyframes snap {
+    from {
+      gap: 16vmin;
+    }
   }
 
-  .pause {
-    position: absolute;
-    inset-block-start: 0.5rem;
-    inset-inline-end: calc(var(--pad) - 0.5rem);
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+  @keyframes spring {
+    from {
+      gap: 0;
+    }
+  }
+
+  .verdict-text {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 16vmin, 6rem);
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
   }
 </style>
