@@ -22,9 +22,15 @@
       </div>
 
       <div class="timer">
-        <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
+        <SausageDog
+          class="timer-dog"
+          v-bind="stretch"
+          :costume
+          :mood="timerMood"
+          :trotting="round.phase === 'playing'"
+          :view="[-400, -40, 780, 316]"
+        />
         <span class="clock">{{ secondsLeft }}</span>
-        <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
       </div>
 
       <div v-if="round.phase === 'ready'" class="ready">
@@ -55,10 +61,27 @@
       </div>
 
       <div v-if="verdict" class="verdict">
-        <GapDisc class="verdict-disc" :split="verdict === 'pass'" />
+        <div class="verdict-disc">
+          <SausageDog
+            v-if="verdict === 'correct'"
+            pose="hop"
+            mood="happy"
+            :costume
+            :view="[-60, -50, 450, 330]"
+          />
+          <SausageDog v-else pose="flop" mood="sad" :costume :view="[-82, -20, 520, 500]" />
+        </div>
         <span class="verdict-text">{{ verdict === 'correct' ? 'Got it!' : 'Pass' }}</span>
       </div>
       <div v-if="round.phase === 'over'" class="verdict">
+        <div class="verdict-disc">
+          <SausageDog
+            v-bind="round.remainingMs > 0 ? {} : STUB"
+            :mood="round.remainingMs > 0 ? 'happy' : 'stunned'"
+            :costume
+            :view="[-10, -40, 400, 340]"
+          />
+        </div>
         <span class="verdict-text">{{ round.remainingMs > 0 ? 'Deck done!' : 'Time!' }}</span>
       </div>
     </div>
@@ -69,12 +92,14 @@
   import { computed, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import { Check, Pause, X } from '@lucide/vue';
-  import GapDisc from '@/components/GapDisc.vue';
+  import SausageDog from '@/components/dog/SausageDog.vue';
   import CardText from '@/components/play/CardText.vue';
   import { useRound } from '@/composables/useRound';
   import { useWakeLock } from '@/composables/useWakeLock';
   import { leaveStage, lockLandscape, releaseLandscape } from '@/services/motion.service';
   import { scoreOf } from '@/services/round.service';
+  import { COSTUMES } from '@/data/costumes';
+  import { RULE_ACTS, type DogMood } from '@/data/dogMoods';
   import { RULES } from '@/data/rules';
   import { useGameStore } from '@/stores/game.store';
   import { useSettingsStore } from '@/stores/settings.store';
@@ -84,7 +109,14 @@
   const settings = useSettingsStore();
   // The route guard only lets this screen open once a deck is chosen.
   const deck = game.deck!;
-  const rule = RULES[game.ruleFor(deck)];
+  const ruleId = game.ruleFor(deck);
+  const rule = RULES[ruleId];
+  const costume = COSTUMES[deck.id];
+
+  /** He is the timer: this long at the start, and a stub when time is up. */
+  const FULL_STRETCH = 184;
+  const STUB = { red: -28, blue: 0 };
+  const PANIC_SECONDS = 10;
 
   useWakeLock();
 
@@ -115,7 +147,14 @@
   });
 
   const isResuming = computed(() => round.value.results.length > 0);
-  const barWidth = computed(() => `${Math.min(1, timeGone.value) * 100}%`);
+  const stretch = computed(() => {
+    const extra = FULL_STRETCH * Math.max(0, 1 - timeGone.value) - 14;
+    return { red: 50 + extra, blue: extra };
+  });
+  /** Holds the face for the rule in play, as a reminder, until time gets tight. */
+  const timerMood = computed<DogMood>(() =>
+    secondsLeft.value <= PANIC_SECONDS ? 'panic' : RULE_ACTS[ruleId].mood,
+  );
 
   const stageState = computed(() => verdict.value ?? round.value.phase);
 
@@ -201,26 +240,18 @@
     font-weight: 700;
   }
 
-  /* Two bars close in on the number, and meet it when time is up. */
+  /* He gets shorter as the time goes, always towards his head. */
   .timer {
     display: flex;
-    gap: 1rem;
+    flex: none;
+    flex-direction: column;
+    gap: 0.25rem;
     align-items: center;
-    height: clamp(3rem, 15cqmin, 4rem);
   }
 
-  .bar {
-    display: flex;
-    flex: 1;
-    height: 100%;
-
-    & > span {
-      background: var(--color-ink);
-    }
-
-    &:last-child {
-      justify-content: flex-end;
-    }
+  .timer-dog {
+    width: min(100%, 34rem);
+    height: clamp(5rem, 18cqh, 11rem);
   }
 
   .clock {
@@ -234,17 +265,27 @@
   }
 
   /* The score is for whoever gives the clues; on a forehead the card needs the room. */
-  .stage[data-style='forehead'] .top {
-    position: absolute;
-    inset-block-start: 0.75rem;
-    inset-inline: 0;
-    justify-content: flex-end;
-    min-height: clamp(3rem, 15cqmin, 4rem);
-    color: var(--color-paper);
-    mix-blend-mode: difference;
+  .stage[data-style='forehead'] {
+    & .timer {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-inline: var(--pad) calc(var(--pad) + 3.25rem);
+    }
 
-    & > span {
-      display: none;
+    & .timer-dog {
+      width: auto;
+      max-width: 75%;
+      height: clamp(4.5rem, 27cqmin, 9rem);
+    }
+
+    & .top {
+      position: absolute;
+      inset-block-start: 1rem;
+      inset-inline-end: 0;
+
+      & > span {
+        display: none;
+      }
     }
   }
 
@@ -345,48 +386,40 @@
   .verdict {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-paper);
     background: var(--color-blue);
 
-    & > * {
-      grid-area: 1 / 1;
-    }
-
     [data-state='pass'] & {
+      color: var(--color-ink);
       background: var(--color-red);
     }
 
     [data-state='over'] & {
-      color: var(--color-paper);
-      background: var(--color-ink);
+      color: var(--color-ink);
+      background: var(--color-yellow);
+    }
+
+    [data-style='forehead'] & {
+      flex-direction: row;
     }
   }
 
   .verdict-disc {
-    --size: 80cqmin;
-    --gap: 16cqmin;
-    --start: var(--color-red);
-    --end: var(--color-pink);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: min(87cqw, 52cqh);
+    aspect-ratio: 1;
+    background: var(--color-pink);
+    border-radius: 50%;
 
-    animation: snap 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
-
-    [data-state='pass'] & {
-      --start: var(--color-pink);
-
-      animation-name: spring;
-    }
-  }
-
-  @keyframes snap {
-    from {
-      gap: 16cqmin;
-    }
-  }
-
-  @keyframes spring {
-    from {
-      gap: 0;
+    & > * {
+      width: 100%;
     }
   }
 
@@ -396,5 +429,13 @@
     font-weight: 900;
     line-height: 1;
     text-align: center;
+
+    [data-style='forehead'] & {
+      font-size: clamp(2.5rem, 13cqmin, 5rem);
+    }
+  }
+
+  [data-style='forehead'] .verdict-disc {
+    width: 66cqmin;
   }
 </style>

@@ -1,13 +1,10 @@
 <template>
   <div class="results">
     <header>
-      <span class="score">
-        <GapDisc class="score-disc" />
-        <span class="score-number" aria-hidden="true">{{ score }}</span>
-      </span>
       <h1 ref="heading" tabindex="-1">
-        <span class="sr-only">{{ score }} </span>{{ title }}
+        <span class="score">{{ score }}</span> {{ title }}
       </h1>
+      <SausageDog class="mascot" v-bind="reaction" :view="[-55, -26, 470, 306]" />
     </header>
 
     <div class="sheet">
@@ -39,10 +36,14 @@
 
 <script setup lang="ts">
   import { computed } from 'vue';
+  import SausageDog from '@/components/dog/SausageDog.vue';
   import GapDisc from '@/components/GapDisc.vue';
   import { useScreenHeading } from '@/composables/useScreenHeading';
   import { useStartRound } from '@/composables/useStartRound';
+  import { COSTUMES, WINNER_COSTUME, type Costume } from '@/data/costumes';
+  import { isGreatScore } from '@/services/round.service';
   import { useGameStore } from '@/stores/game.store';
+  import { useSettingsStore } from '@/stores/settings.store';
   import type { Outcome } from '@/types/game';
 
   const OUTCOME_LABELS: Record<Outcome, string> = {
@@ -52,12 +53,22 @@
   };
 
   const game = useGameStore();
+  const settings = useSettingsStore();
   const startRound = useStartRound();
   const { heading } = useScreenHeading();
 
   const results = computed(() => game.results ?? []);
   const score = computed(() => game.score);
   const title = computed(() => (score.value === 1 ? 'right answer' : 'right answers'));
+
+  /** Flat out for nothing, pleased with anything else, and crowned for a great round. */
+  const reaction = computed(() => {
+    const costume: Costume | undefined = COSTUMES[game.deck?.id ?? ''];
+    if (score.value === 0) return { pose: 'flop', mood: 'sad', costume } as const;
+    if (!isGreatScore(score.value, settings.seconds)) return { mood: 'calm', costume } as const;
+    const crowned = { ...costume, ...WINNER_COSTUME };
+    return { mood: 'happy', costume: crowned } as const;
+  });
 
   function playAgain(): void {
     if (game.deck) void startRound(game.deck.id);
@@ -69,7 +80,7 @@
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: var(--color-blue);
+    background: var(--color-lilac);
   }
 
   header,
@@ -80,39 +91,30 @@
 
   header {
     display: flex;
-    gap: 1rem;
+    gap: 0.5rem;
     align-items: center;
-    padding: max(2rem, env(safe-area-inset-top)) 1.25rem 1.5rem;
-  }
-
-  .score {
-    display: grid;
-    flex: none;
-    place-items: center;
-
-    & > * {
-      grid-area: 1 / 1;
-    }
-  }
-
-  .score-disc {
-    --size: 8.5rem;
-    --gap: 0rem;
-    --start: var(--color-red);
-    --end: var(--color-pink);
-  }
-
-  .score-number {
-    font-family: var(--font-display);
-    font-size: 4rem;
-    font-weight: 900;
-    line-height: 1;
+    justify-content: space-between;
+    padding: max(2rem, env(safe-area-inset-top)) 1.25rem 0;
   }
 
   h1 {
-    font-size: clamp(1.5rem, 8vw, 2.25rem);
+    padding-block-end: 1.25rem;
+    font-size: clamp(1.1rem, 5vw, 1.5rem);
     font-weight: 900;
-    color: var(--color-paper);
+    line-height: 1.1;
+  }
+
+  .score {
+    display: block;
+    font-size: 4.75rem;
+    line-height: 1;
+  }
+
+  /* Stands on the edge of the results. */
+  .mascot {
+    flex: none;
+    width: 58%;
+    margin-block-end: -0.1rem;
   }
 
   .sheet {
@@ -121,8 +123,6 @@
     flex-direction: column;
     padding: 1.5rem max(1.5rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-bottom));
     background: var(--color-paper);
-    border-start-start-radius: 2rem;
-    border-start-end-radius: 2rem;
   }
 
   ul {

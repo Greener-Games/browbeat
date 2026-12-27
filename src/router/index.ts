@@ -25,6 +25,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/ResultsView.vue'),
     beforeEnter: () => useGameStore().results !== null || { name: 'home' },
   },
+  // Every costume and mood on one page, for working on the mascot. Left out of the real build.
+  ...(import.meta.env.DEV
+    ? [{ path: '/mascot', name: 'mascot', component: () => import('@/views/MascotView.vue') }]
+    : []),
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
 ];
 

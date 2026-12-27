@@ -16,6 +16,8 @@
       </button>
     </nav>
 
+    <SausageDog class="mascot" :costume="COSTUMES[deck.id]" :acting="rule" />
+
     <h1 ref="heading" tabindex="-1">{{ deck.name }}</h1>
     <p class="intro">{{ deck.cards.length }} cards. New ones come up first.</p>
 
@@ -73,8 +75,10 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
   import { ChevronLeft, Volume2, VolumeX } from '@lucide/vue';
+  import SausageDog from '@/components/dog/SausageDog.vue';
   import { useScreenHeading } from '@/composables/useScreenHeading';
   import { useStartRound } from '@/composables/useStartRound';
+  import { COSTUMES } from '@/data/costumes';
   import { RULES } from '@/data/rules';
   import { useDecksStore } from '@/stores/decks.store';
   import { useGameStore } from '@/stores/game.store';
@@ -118,9 +122,18 @@
     margin-inline: -0.6rem;
   }
 
+  /* Tucked up between the two buttons, and smaller on short phones so Start stays in view. */
+  .mascot {
+    flex: none;
+    width: calc(100% - 5rem);
+    height: clamp(5.5rem, 17dvh, 11rem);
+    margin: -2.25rem auto 0;
+    pointer-events: none;
+  }
+
   h1 {
-    margin-block-start: 0.25rem;
-    font-size: clamp(1.9rem, 9.4vw, 3.25rem);
+    margin-block-start: 0.5rem;
+    font-size: clamp(1.6rem, 8vw, 3rem);
     font-weight: 900;
   }
 
@@ -224,15 +237,6 @@
 
   .hint {
     margin-block: 0.5rem 0;
-  }
-
-  /* Always in reach, even when a deck's rules make the screen taller than the phone. */
-  .dock {
-    position: sticky;
-    inset-block-end: 0;
-    padding-block: 0.75rem max(1.25rem, env(safe-area-inset-bottom));
-    margin-block-end: calc(-1 * max(1.25rem, env(safe-area-inset-bottom)));
-    background: var(--color-pink);
   }
 
   .start {

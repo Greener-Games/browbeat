@@ -37,6 +37,8 @@ export default [
   {
     rules: {
       'vue/no-v-html': 'off',
+      // In a component that's all SVG, the rule can't tell <g> from a custom component.
+      'vue/no-v-text-v-html-on-component': ['error', { allow: ['g'] }],
       'vue/block-order': [
         'error',
         {

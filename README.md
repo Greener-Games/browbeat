@@ -39,22 +39,26 @@ Motion sensors only work over HTTPS, so test tilting on a deployed build rather 
 ```text
 src/
   types/        Game types
-  data/         Rules, series, and one file per deck
+  data/         Rules, series, costumes, and one file per deck
   services/     Round rules, tilt maths, sound, sensors, storage (no Vue code)
   stores/       Pinia: settings, seen cards, the current game
   composables/  Live round, sensor, text fitting, wake lock
-  components/   Folding series, the split disc, card text
+  components/   The mascot, folding series, the split disc, card text
   views/        Home, Setup, Play, Results
 tests/          Vitest
 ```
 
 ### Rules
 
-Rules are the ways to give clues, such as No talking or Hum it. They live in `src/data/rules.ts`. Each deck lists the ones that suit its cards in `rules`, with its default first, and the setup screen only offers a choice when there's more than one. To add a rule, add its id to `RuleId` in `src/types/game.ts` and its wording to `RULES`.
+Rules are the ways to give clues, such as No talking or Hum it. They live in `src/data/rules.ts`. Each deck lists the ones that suit its cards in `rules`, with its default first, and the setup screen only offers a choice when there's more than one. To add a rule, add its id to `RuleId` in `src/types/game.ts`, its wording to `RULES`, and how the mascot acts it out to `RULE_ACTS` in `src/data/dogMoods.ts`.
 
 ### Adding a deck
 
-Copy a file in `src/data/decks/`, then add it to a series in `src/data/series.ts`. A new series also needs two colours in `SeriesFold.vue`. Tests check that each deck has at least 50 cards, no repeats and nothing too long to read.
+Copy a file in `src/data/decks/`, then add it to a series in `src/data/series.ts`. A new series also needs two colours in `SeriesFold.vue`. Then give the mascot something to wear for it in `src/data/costumes.ts`. Tests check that each deck has a costume, at least 50 cards, no repeats and nothing too long to read.
+
+### The mascot
+
+A sausage dog who is the logo, the timer and the one reacting to every answer. [docs/MASCOT.md](docs/MASCOT.md) covers how he looks and behaves, and how to add costumes, moods and poses. Run `npm run dev` and open `/mascot` to see everything he can do on one page.
 
 ## Hosting
 

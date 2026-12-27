@@ -104,3 +104,10 @@ export function stepRound(round: Round, elapsedMs: number, input: RoundInput): R
 export function scoreOf(results: readonly CardResult[]): number {
   return results.filter((result) => result.outcome === 'correct').length;
 }
+
+const GREAT_SECONDS_PER_CARD = 10;
+
+/** Whether a round deserves the crown: one right answer every ten seconds or better. */
+export function isGreatScore(score: number, seconds: number): boolean {
+  return score * GREAT_SECONDS_PER_CARD >= seconds;
+}
