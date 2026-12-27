@@ -21,13 +21,30 @@ interface LockableOrientation {
   lock?: (orientation: 'landscape') => Promise<void>;
 }
 
-/** Fills the screen and holds it in landscape where allowed. iPhones refuse; the stage copes. */
+/** Fills the screen where allowed. Needs a tap, and turning the screen later depends on it. */
 export async function enterStage(): Promise<void> {
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  } catch (error) {
+    logger.debug('Fullscreen unavailable.', error);
+  }
+}
+
+/** Turns the screen to landscape and holds it there. iPhones refuse; the stage copes. */
+export async function lockLandscape(): Promise<void> {
+  try {
     await (screen.orientation as LockableOrientation).lock?.('landscape');
   } catch (error) {
-    logger.debug('Fullscreen or landscape lock unavailable.', error);
+    logger.debug('Landscape lock unavailable.', error);
+  }
+}
+
+/** Lets the screen turn back upright, so the buttons are easy to read and press. */
+export function releaseLandscape(): void {
+  try {
+    screen.orientation?.unlock();
+  } catch (error) {
+    logger.debug('Could not release the landscape lock.', error);
   }
 }
 

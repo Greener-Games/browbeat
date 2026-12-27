@@ -11,7 +11,7 @@
 - `src/services/tilt.service.ts` turns `beta`/`gamma` into "where is up". Never compare raw `beta` or `gamma`: they jump by 180 degrees in the exact pose this game is held in.
 - `src/composables/useRound.ts` connects the rules to the clock, sensor, sound and buzzes.
 - `src/composables/useStartRound.ts` must be called straight from a tap. iPhones only grant motion access and sound then.
-- `PlayView.vue` draws a landscape stage and rotates it itself when the browser stays in portrait (rotation lock, iPhones).
+- `PlayView.vue` stays upright until the countdown, then turns to landscape, rotating the stage itself when the browser stays in portrait (rotation lock, iPhones).
 - Decks live in `src/data/decks/`, one file each, and are grouped in `src/data/series.ts`.
 - The look is "The Gap": two halves that nearly touch. `GapDisc.vue` is whole for a right answer and split for a pass. Red always means pass and blue always means correct.
 

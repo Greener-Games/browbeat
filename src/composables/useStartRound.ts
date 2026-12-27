@@ -15,7 +15,8 @@ export function useStartRound() {
     unlockAudio();
     // Asked first, because iPhones ignore the request once another prompt has used up the tap.
     if (settings.playStyle === 'forehead') {
-      if (await requestMotionAccess()) await enterStage();
+      // Not awaited: some phones never report back, which left people stuck on the setup screen.
+      if (await requestMotionAccess()) void enterStage();
       else settings.playStyle = 'hand';
     }
     await router.push({ name: 'play' });

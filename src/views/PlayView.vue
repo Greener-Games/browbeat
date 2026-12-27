@@ -1,72 +1,74 @@
 <template>
-  <div
-    class="stage"
-    :data-style="usesTilt ? 'forehead' : 'hand'"
-    :data-turn="stageTurn"
-    :data-state="stageState"
-  >
-    <h1 class="sr-only">{{ deck.name }} round</h1>
+  <div class="frame">
+    <div
+      class="stage"
+      :data-style="usesTilt ? 'forehead' : 'hand'"
+      :data-turn="isTurned ? stageTurn : undefined"
+      :data-state="stageState"
+    >
+      <h1 class="sr-only">{{ deck.name }} round</h1>
 
-    <div class="top">
-      <span>{{ scoreOf(round.results) }} right</span>
-      <button
-        v-if="round.phase === 'playing'"
-        type="button"
-        class="icon-key"
-        aria-label="Pause"
-        @click="pause"
-      >
-        <Pause aria-hidden="true" fill="currentColor" />
-      </button>
-    </div>
-
-    <div class="timer">
-      <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
-      <span class="clock">{{ secondsLeft }}</span>
-      <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
-    </div>
-
-    <div v-if="round.phase === 'ready'" class="ready">
-      <p class="big">{{ readyTitle }}</p>
-      <p class="help">{{ readyHelp }}</p>
-      <div class="actions">
-        <button v-if="!usesTilt" type="button" class="key" @click="start">Start the clock</button>
-        <button v-else type="button" class="quiet" @click="settings.playStyle = 'hand'">
-          Hold it instead
+      <div class="top">
+        <span>{{ scoreOf(round.results) }} right</span>
+        <button
+          v-if="round.phase === 'playing'"
+          type="button"
+          class="icon-key"
+          aria-label="Pause"
+          @click="pause"
+        >
+          <Pause aria-hidden="true" fill="currentColor" />
         </button>
-        <button type="button" class="quiet" @click="quit">Quit round</button>
       </div>
-    </div>
-    <CardText v-else :text="stageText" />
 
-    <div v-if="!usesTilt && round.phase !== 'ready'" class="answers">
-      <button type="button" class="answer answer-pass" @click="submit('pass')">
-        <X :size="32" :stroke-width="3.5" aria-hidden="true" />Pass
-      </button>
-      <button type="button" class="answer answer-correct" @click="submit('correct')">
-        <Check :size="32" :stroke-width="3.5" aria-hidden="true" />Got it
-      </button>
-    </div>
+      <div class="timer">
+        <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
+        <span class="clock">{{ secondsLeft }}</span>
+        <span class="bar" aria-hidden="true"><span :style="{ width: barWidth }"></span></span>
+      </div>
 
-    <div v-if="verdict" class="verdict">
-      <GapDisc class="verdict-disc" :split="verdict === 'pass'" />
-      <span class="verdict-text">{{ verdict === 'correct' ? 'Got it!' : 'Pass' }}</span>
-    </div>
-    <div v-if="round.phase === 'over'" class="verdict">
-      <span class="verdict-text">{{ round.remainingMs > 0 ? 'Deck done!' : 'Time!' }}</span>
+      <div v-if="round.phase === 'ready'" class="ready">
+        <p class="big">{{ readyTitle }}</p>
+        <p class="help">{{ readyHelp }}</p>
+        <div class="actions">
+          <button v-if="!usesTilt" type="button" class="key" @click="start">Start the clock</button>
+          <button v-else type="button" class="quiet" @click="settings.playStyle = 'hand'">
+            Hold it instead
+          </button>
+          <button type="button" class="quiet" @click="quit">Quit round</button>
+        </div>
+      </div>
+      <CardText v-else :text="stageText" />
+
+      <div v-if="!usesTilt && round.phase !== 'ready'" class="answers">
+        <button type="button" class="answer answer-pass" @click="submit('pass')">
+          <X :size="32" :stroke-width="3.5" aria-hidden="true" />Pass
+        </button>
+        <button type="button" class="answer answer-correct" @click="submit('correct')">
+          <Check :size="32" :stroke-width="3.5" aria-hidden="true" />Got it
+        </button>
+      </div>
+
+      <div v-if="verdict" class="verdict">
+        <GapDisc class="verdict-disc" :split="verdict === 'pass'" />
+        <span class="verdict-text">{{ verdict === 'correct' ? 'Got it!' : 'Pass' }}</span>
+      </div>
+      <div v-if="round.phase === 'over'" class="verdict">
+        <span class="verdict-text">{{ round.remainingMs > 0 ? 'Deck done!' : 'Time!' }}</span>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import { Check, Pause, X } from '@lucide/vue';
   import GapDisc from '@/components/GapDisc.vue';
   import CardText from '@/components/play/CardText.vue';
   import { useRound } from '@/composables/useRound';
   import { useWakeLock } from '@/composables/useWakeLock';
-  import { leaveStage } from '@/services/motion.service';
+  import { leaveStage, lockLandscape, releaseLandscape } from '@/services/motion.service';
   import { scoreOf } from '@/services/round.service';
   import { useGameStore } from '@/stores/game.store';
   import { useSettingsStore } from '@/stores/settings.store';
@@ -98,6 +100,13 @@
     void router.replace({ name: 'results' });
   });
 
+  /** Stays upright while there are buttons to press, then turns as the countdown starts. */
+  const isTurned = computed(() => usesTilt.value && round.value.phase !== 'ready');
+  watch(isTurned, (turned) => {
+    if (turned) void lockLandscape();
+    else releaseLandscape();
+  });
+
   const isResuming = computed(() => round.value.results.length > 0);
   const barWidth = computed(() => `${Math.min(1, timeGone.value) * 100}%`);
 
@@ -115,7 +124,7 @@
 
   const readyHelp = computed(() => {
     if (usesTilt.value) {
-      return 'Phone sideways, screen facing your friends. The clock starts when you hold it still.';
+      return 'Hold the phone sideways, with the screen facing your friends. The countdown starts when it is still.';
     }
     const howTo = 'Give the clues, then press Got it or Pass.';
     const hasFallenBack = sensorMissing.value && settings.playStyle === 'forehead';
@@ -129,6 +138,15 @@
 </script>
 
 <style scoped>
+  /* Sizes come from this box, not the viewport units, which lag behind when a phone turns. */
+  .frame {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--color-pink);
+    container-type: size;
+  }
+
   .stage {
     --pad: max(
       1rem,
@@ -138,13 +156,13 @@
       env(safe-area-inset-left)
     );
 
-    position: fixed;
+    position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
     display: flex;
     flex-direction: column;
-    width: 100dvw;
-    height: 100dvh;
+    width: 100cqw;
+    height: 100cqh;
     padding-block: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-bottom));
     overflow: hidden;
     touch-action: manipulation;
@@ -154,10 +172,10 @@
   }
 
   /* Rotation lock is on, or not possible: draw the landscape picture sideways ourselves. */
-  @media (orientation: portrait) {
-    .stage[data-style='forehead'] {
-      width: 100dvh;
-      height: 100dvw;
+  @container (orientation: portrait) {
+    .stage[data-turn] {
+      width: 100cqh;
+      height: 100cqw;
       padding-block: 0.75rem;
       transform: translate(-50%, -50%) rotate(90deg);
 
@@ -181,7 +199,7 @@
     display: flex;
     gap: 1rem;
     align-items: center;
-    height: clamp(3rem, 15vmin, 4rem);
+    height: clamp(3rem, 15cqmin, 4rem);
   }
 
   .bar {
@@ -201,7 +219,7 @@
   .clock {
     min-width: 2.2ch;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 13.5vmin, 3.5rem);
+    font-size: clamp(2.5rem, 13.5cqmin, 3.5rem);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -214,7 +232,7 @@
     inset-block-start: 0.75rem;
     inset-inline: 0;
     justify-content: flex-end;
-    min-height: clamp(3rem, 15vmin, 4rem);
+    min-height: clamp(3rem, 15cqmin, 4rem);
     color: var(--color-paper);
     mix-blend-mode: difference;
 
@@ -241,7 +259,7 @@
 
   .big {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 9vmin, 3.5rem);
+    font-size: clamp(2rem, 9cqmin, 3.5rem);
     font-weight: 900;
     line-height: 1.05;
   }
@@ -276,7 +294,7 @@
     gap: 0.6rem;
     align-items: center;
     justify-content: center;
-    height: clamp(4.5rem, 23dvh, 12rem);
+    height: clamp(4.5rem, 23cqh, 12rem);
     font-family: var(--font-display);
     font-size: 1.4rem;
     font-weight: 700;
@@ -295,7 +313,7 @@
     border-end-end-radius: 6rem;
   }
 
-  @media (height <= 30rem) {
+  @container (height <= 30rem) {
     .answer {
       flex-direction: row;
     }
@@ -323,8 +341,8 @@
   }
 
   .verdict-disc {
-    --size: 80vmin;
-    --gap: 16vmin;
+    --size: 80cqmin;
+    --gap: 16cqmin;
     --start: var(--color-red);
     --end: var(--color-pink);
 
@@ -339,7 +357,7 @@
 
   @keyframes snap {
     from {
-      gap: 16vmin;
+      gap: 16cqmin;
     }
   }
 
@@ -351,7 +369,7 @@
 
   .verdict-text {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 16vmin, 6rem);
+    font-size: clamp(3rem, 16cqmin, 6rem);
     font-weight: 900;
     line-height: 1;
     text-align: center;
