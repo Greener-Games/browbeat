@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/Greener-Games/browbeat/compare/v1.2.0...v1.2.1) (2026-12-27)
+
+### Bug Fixes
+
+- stop forehead rounds hanging and turn the screen at the countdown ([4b27543](https://github.com/Greener-Games/browbeat/commit/4b275435ccf8dcf6a579e73cf071dfe4ef8e73fc))
+
 # [1.2.0](https://github.com/Greener-Games/browbeat/compare/v1.1.0...v1.2.0) (2026-12-27)
 
 ### Features
