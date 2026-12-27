@@ -1,3 +1,9 @@
+# [1.2.0](https://github.com/Greener-Games/browbeat/compare/v1.1.0...v1.2.0) (2026-12-27)
+
+### Features
+
+- new look with folding deck series and six new decks ([62549f4](https://github.com/Greener-Games/browbeat/commit/62549f4cf804426f40ce77148799ab386580a240))
+
 # [1.1.0](https://github.com/Greener-Games/browbeat/compare/v1.0.0...v1.1.0) (2026-12-26)
 
 ### Features
