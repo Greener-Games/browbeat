@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const charactersDeck: Deck = {
   id: 'characters',
   name: 'Famous characters',
+  rules: ['anything', 'in-character', 'one-word', 'no-talking'],
   cards: [
     'Sherlock Holmes',
     'Darth Vader',

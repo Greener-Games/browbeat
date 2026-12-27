@@ -13,6 +13,7 @@
 - `src/composables/useStartRound.ts` must be called straight from a tap. iPhones only grant motion access and sound then.
 - `PlayView.vue` stays upright until the countdown, then turns to landscape, rotating the stage itself when the browser stays in portrait (rotation lock, iPhones).
 - Decks live in `src/data/decks/`, one file each, and are grouped in `src/data/series.ts`.
+- Rules for giving clues live in `src/data/rules.ts`. Decks only list rule ids; never write rule wording into a deck or a view.
 - The look is "The Gap": two halves that nearly touch. `GapDisc.vue` is whole for a right answer and split for a pass. Red always means pass and blue always means correct.
 
 ---

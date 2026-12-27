@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const sportDeck: Deck = {
   id: 'sport',
   name: 'Sports stars',
+  rules: ['anything', 'one-word', 'no-talking'],
   cards: [
     'David Beckham',
     'Harry Kane',

@@ -1,6 +1,16 @@
+export type RuleId = 'anything' | 'one-word' | 'no-talking' | 'noises' | 'in-character' | 'hum';
+
+/** A way to give clues. */
+export interface Rule {
+  name: string;
+  instruction: string;
+}
+
 export interface Deck {
   id: string;
   name: string;
+  /** The rules that suit these cards. The first is the default. */
+  rules: [RuleId, ...RuleId[]];
   cards: string[];
 }
 

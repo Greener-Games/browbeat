@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const halloweenDeck: Deck = {
   id: 'halloween',
   name: 'Halloween',
+  rules: ['anything', 'one-word', 'no-talking'],
   cards: [
     'Pumpkin carving',
     'Trick or treat',

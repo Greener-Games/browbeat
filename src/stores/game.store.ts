@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { dealCards, scoreOf } from '@/services/round.service';
 import { useDecksStore } from '@/stores/decks.store';
-import type { CardResult, Deck } from '@/types/game';
+import type { CardResult, Deck, RuleId } from '@/types/game';
 
 /** The deck in play and how the last round went. */
 export const useGameStore = defineStore('game', () => {
@@ -10,6 +10,18 @@ export const useGameStore = defineStore('game', () => {
   const deck = ref<Deck | null>(null);
   const results = ref<CardResult[] | null>(null);
   const score = computed(() => scoreOf(results.value ?? []));
+
+  const chosenRules = ref<Record<string, RuleId>>({});
+
+  /** The rule last picked for a deck, or the deck's own default. */
+  function ruleFor(forDeck: Deck): RuleId {
+    return chosenRules.value[forDeck.id] ?? forDeck.rules[0];
+  }
+
+  /** Remembers a rule for a deck, so the next player gets the same one. */
+  function chooseRule(forDeck: Deck, rule: RuleId): void {
+    if (forDeck.rules.includes(rule)) chosenRules.value[forDeck.id] = rule;
+  }
 
   /** Picks the deck for the next round and clears the last result. */
   function chooseDeck(id: string): void {
@@ -38,5 +50,5 @@ export const useGameStore = defineStore('game', () => {
       }) ?? null;
   }
 
-  return { deck, results, score, chooseDeck, deal, finish, toggleResult };
+  return { deck, results, score, ruleFor, chooseRule, chooseDeck, deal, finish, toggleResult };
 });

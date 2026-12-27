@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const choresDeck: Deck = {
   id: 'chores',
   name: 'Household chores',
+  rules: ['no-talking', 'noises'],
   cards: [
     'Doing the washing-up',
     'Loading the dishwasher',

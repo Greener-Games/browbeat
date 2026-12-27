@@ -48,6 +48,12 @@
       --on-end: var(--color-ink);
     }
 
+    &[data-series='music'] {
+      --start: var(--color-lilac);
+      --end: var(--color-yellow);
+      --on-end: var(--color-ink);
+    }
+
     &[data-series='world'] {
       --start: var(--color-green);
       --end: var(--color-yellow);

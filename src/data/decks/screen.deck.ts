@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const screenDeck: Deck = {
   id: 'screen',
   name: 'Film and TV',
+  rules: ['anything', 'one-word', 'no-talking'],
   cards: [
     'Titanic',
     'Jaws',

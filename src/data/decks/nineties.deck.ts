@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const ninetiesDeck: Deck = {
   id: 'nineties',
   name: '90s telly',
+  rules: ['anything', 'one-word', 'no-talking'],
   cards: [
     'Friends',
     'The Fresh Prince of Bel-Air',

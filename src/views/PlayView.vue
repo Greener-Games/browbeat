@@ -40,6 +40,11 @@
       </div>
       <CardText v-else :text="stageText" />
 
+      <p v-if="round.phase !== 'ready'" class="rule">
+        <strong>{{ rule.name }}</strong>
+        <span v-if="round.phase === 'countdown'">{{ rule.instruction }}</span>
+      </p>
+
       <div v-if="!usesTilt && round.phase !== 'ready'" class="answers">
         <button type="button" class="answer answer-pass" @click="submit('pass')">
           <X :size="32" :stroke-width="3.5" aria-hidden="true" />Pass
@@ -70,6 +75,7 @@
   import { useWakeLock } from '@/composables/useWakeLock';
   import { leaveStage, lockLandscape, releaseLandscape } from '@/services/motion.service';
   import { scoreOf } from '@/services/round.service';
+  import { RULES } from '@/data/rules';
   import { useGameStore } from '@/stores/game.store';
   import { useSettingsStore } from '@/stores/settings.store';
 
@@ -78,6 +84,7 @@
   const settings = useSettingsStore();
   // The route guard only lets this screen open once a deck is chosen.
   const deck = game.deck!;
+  const rule = RULES[game.ruleFor(deck)];
 
   useWakeLock();
 
@@ -243,6 +250,22 @@
 
   .card-text {
     margin-inline: var(--pad);
+  }
+
+  /* Big enough for friends to read across the room, since they're the ones who need it. */
+  .rule {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.25rem var(--pad) 0.75rem;
+    font-size: clamp(1.1rem, 5cqmin, 1.5rem);
+    line-height: 1.3;
+    text-align: center;
+
+    & strong {
+      font-weight: 800;
+    }
   }
 
   .ready {

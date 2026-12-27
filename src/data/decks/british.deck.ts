@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const britishDeck: Deck = {
   id: 'british',
   name: 'Best of British',
+  rules: ['anything', 'one-word'],
   cards: [
     'Queueing',
     'Cup of tea',

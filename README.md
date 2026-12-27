@@ -6,7 +6,7 @@ Built with Vue 3, TypeScript, Pinia, Vue Router and Tailwind CSS 4, from [Vue_Te
 
 ## How to play
 
-Open a series, pick a deck, then choose a round length and how you want to hold the phone:
+Open a series, pick a deck, then choose how to give clues, a round length and how you want to hold the phone:
 
 - **In your hand** (default): the person holding the phone sees the card and gives the clues. They press **Got it** or **Pass**.
 - **On your forehead**: the guesser holds the phone sideways on their forehead, facing everyone else. The countdown starts when it's still. Tilt the screen to the floor for a correct guess, or to the ceiling to pass, then come back level for the next card.
@@ -39,7 +39,7 @@ Motion sensors only work over HTTPS, so test tilting on a deployed build rather 
 ```text
 src/
   types/        Game types
-  data/         Series, and one file per deck
+  data/         Rules, series, and one file per deck
   services/     Round rules, tilt maths, sound, sensors, storage (no Vue code)
   stores/       Pinia: settings, seen cards, the current game
   composables/  Live round, sensor, text fitting, wake lock
@@ -47,6 +47,10 @@ src/
   views/        Home, Setup, Play, Results
 tests/          Vitest
 ```
+
+### Rules
+
+Rules are the ways to give clues, such as No talking or Hum it. They live in `src/data/rules.ts`. Each deck lists the ones that suit its cards in `rules`, with its default first, and the setup screen only offers a choice when there's more than one. To add a rule, add its id to `RuleId` in `src/types/game.ts` and its wording to `RULES`.
 
 ### Adding a deck
 

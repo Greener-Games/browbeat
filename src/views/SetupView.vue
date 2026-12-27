@@ -19,6 +19,18 @@
     <h1 ref="heading" tabindex="-1">{{ deck.name }}</h1>
     <p class="intro">{{ deck.cards.length }} cards. New ones come up first.</p>
 
+    <fieldset v-if="deck.rules.length > 1" class="rules">
+      <legend>Giving clues</legend>
+      <div class="options">
+        <label v-for="option in deck.rules" :key="option" class="option">
+          <input v-model="rule" type="radio" name="rule" :value="option" class="sr-only" />
+          <span>{{ RULES[option].name }}</span>
+        </label>
+      </div>
+    </fieldset>
+    <h2 v-else class="only-rule">{{ RULES[rule].name }}</h2>
+    <p class="instruction">{{ RULES[rule].instruction }}</p>
+
     <fieldset class="seconds">
       <legend>Seconds</legend>
       <div class="options">
@@ -52,18 +64,22 @@
     </fieldset>
     <p class="hint">{{ STYLE_HINTS[settings.playStyle] }}</p>
 
-    <button type="submit" class="key start" :disabled="isStarting">Start round</button>
+    <div class="dock">
+      <button type="submit" class="key start" :disabled="isStarting">Start round</button>
+    </div>
   </form>
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
   import { ChevronLeft, Volume2, VolumeX } from '@lucide/vue';
   import { useScreenHeading } from '@/composables/useScreenHeading';
   import { useStartRound } from '@/composables/useStartRound';
+  import { RULES } from '@/data/rules';
   import { useDecksStore } from '@/stores/decks.store';
+  import { useGameStore } from '@/stores/game.store';
   import { ROUND_LENGTHS, useSettingsStore } from '@/stores/settings.store';
-  import type { PlayStyle } from '@/types/game';
+  import type { PlayStyle, RuleId } from '@/types/game';
 
   const props = defineProps<{ id: string }>();
 
@@ -72,8 +88,8 @@
     { value: 'forehead', label: 'On your forehead' },
   ];
   const STYLE_HINTS: Record<PlayStyle, string> = {
-    hand: 'You see the card and give the clues. Press Got it or Pass.',
-    forehead: 'Your friends see the card and you guess. Tilt down if you got it, up to pass.',
+    hand: 'You see the card and give the clues.',
+    forehead: 'You guess. Tilt down if you got it, up to pass.',
   };
 
   const settings = useSettingsStore();
@@ -81,6 +97,11 @@
   const { heading } = useScreenHeading();
   // The route guard only lets this screen open for a deck that exists.
   const deck = useDecksStore().findDeck(props.id)!;
+  const game = useGameStore();
+  const rule = computed<RuleId>({
+    get: () => game.ruleFor(deck),
+    set: (id) => game.chooseRule(deck, id),
+  });
   const isStarting = ref(false);
 
   async function start(): Promise<void> {
@@ -98,17 +119,17 @@
   }
 
   h1 {
-    margin-block-start: 0.75rem;
-    font-size: clamp(2rem, 10.5vw, 3.25rem);
+    margin-block-start: 0.25rem;
+    font-size: clamp(1.9rem, 9.4vw, 3.25rem);
     font-weight: 900;
   }
 
   .intro {
-    margin-block: 0.75rem 2rem;
+    margin-block: 0.35rem 1.1rem;
   }
 
   legend {
-    margin-block-end: 0.75rem;
+    margin-block-end: 0.5rem;
     font-weight: 800;
   }
 
@@ -119,8 +140,35 @@
   .option {
     display: grid;
     place-items: center;
-    min-height: 4.75rem;
+    min-height: 3.6rem;
     background: var(--color-paper);
+  }
+
+  .rules {
+    & .options {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    & .option {
+      flex: 1 1 40%;
+      min-height: 3rem;
+      padding-inline: 0.75rem;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      border-radius: 2rem;
+    }
+  }
+
+  .only-rule {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .instruction {
+    min-height: 3.2rem;
+    margin-block: 0.5rem 0.9rem;
   }
 
   .seconds {
@@ -131,7 +179,7 @@
     }
 
     & .option {
-      width: 4.75rem;
+      width: 3.6rem;
       font-family: var(--font-display);
       font-weight: 700;
       border-radius: 50%;
@@ -139,7 +187,7 @@
   }
 
   .hold {
-    margin-block-start: 1.75rem;
+    margin-block-start: 1rem;
 
     & .options {
       gap: 0.375rem;
@@ -175,12 +223,21 @@
   }
 
   .hint {
-    min-height: 3.2rem;
-    margin-block: 0.875rem 1.5rem;
+    margin-block: 0.5rem 0;
+  }
+
+  /* Always in reach, even when a deck's rules make the screen taller than the phone. */
+  .dock {
+    position: sticky;
+    inset-block-end: 0;
+    padding-block: 0.75rem max(1.25rem, env(safe-area-inset-bottom));
+    margin-block-end: calc(-1 * max(1.25rem, env(safe-area-inset-bottom)));
+    background: var(--color-pink);
   }
 
   .start {
-    min-height: 5.25rem;
+    width: 100%;
+    min-height: 4.25rem;
     font-size: 1.5rem;
   }
 </style>

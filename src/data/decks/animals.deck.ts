@@ -3,6 +3,7 @@ import type { Deck } from '@/types/game';
 export const animalsDeck: Deck = {
   id: 'animals',
   name: 'Animals',
+  rules: ['anything', 'noises', 'one-word', 'no-talking'],
   cards: [
     'Elephant',
     'Giraffe',
