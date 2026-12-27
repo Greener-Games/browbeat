@@ -1,3 +1,9 @@
+# [1.3.0](https://github.com/Greener-Games/browbeat/compare/v1.2.1...v1.3.0) (2026-12-27)
+
+### Features
+
+- add clue rules for each deck and a Songs to hum pack ([0aad578](https://github.com/Greener-Games/browbeat/commit/0aad57857887a65a2e7da1902a9067ebe4a8fbec))
+
 ## [1.2.1](https://github.com/Greener-Games/browbeat/compare/v1.2.0...v1.2.1) (2026-12-27)
 
 ### Bug Fixes
