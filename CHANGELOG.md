@@ -1,3 +1,9 @@
+# [1.4.0](https://github.com/Greener-Games/browbeat/compare/v1.3.0...v1.4.0) (2026-12-27)
+
+### Features
+
+- add a sausage dog mascot who is the timer and dresses for each deck ([f19580d](https://github.com/Greener-Games/browbeat/commit/f19580da0fb7d00f9106212f25c8fb1f02d6f660))
+
 # [1.3.0](https://github.com/Greener-Games/browbeat/compare/v1.2.1...v1.3.0) (2026-12-27)
 
 ### Features
