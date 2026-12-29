@@ -43,11 +43,7 @@
       <g v-if="sheet" v-html="sheet"></g>
       <g v-if="costume?.hat" :transform="headPlace" v-html="costume.hat"></g>
 
-      <template v-if="act">
-        <g v-if="costume?.prop" v-html="costume.prop"></g>
-        <g v-if="act.disguise" v-html="act.disguise"></g>
-        <g v-if="act.prop" v-html="act.prop"></g>
-      </template>
+      <g v-if="withProp && costume?.prop" v-html="costume.prop"></g>
     </g>
   </svg>
 </template>
@@ -57,26 +53,25 @@
   import DogHead from '@/components/dog/DogHead.vue';
   import DogLeg from '@/components/dog/DogLeg.vue';
   import type { Costume } from '@/data/costumes';
-  import { RULE_ACTS, type DogMood } from '@/data/dogMoods';
-  import type { RuleId } from '@/types/game';
+  import type { DogMood } from '@/data/dogMoods';
 
   type Pose = 'stand' | 'hop' | 'flop';
 
   const {
     pose = 'stand',
-    mood: ownMood = 'calm',
+    mood = 'calm',
     red = 50,
     blue = 0,
     view = [-60, -30, 480, 306],
     costume = undefined,
-    acting = undefined,
+    withProp,
     trotting,
   } = defineProps<{
     pose?: Pose;
     mood?: DogMood;
     costume?: Costume;
-    /** Acts out this clue rule, props and all, instead of using `mood`. */
-    acting?: RuleId;
+    /** Also shows what goes beside him, such as a cup of tea. */
+    withProp?: boolean;
     trotting?: boolean;
     /** Extra length for each half. 50 and 0 is his normal size, -28 and 0 is a stub. */
     red?: number;
@@ -92,8 +87,6 @@
   };
   const GAP = 6;
 
-  const act = computed(() => (acting ? RULE_ACTS[acting] : undefined));
-  const mood = computed(() => act.value?.mood ?? ownMood);
   const legs = computed(() => LEGS[pose]);
 
   /** His two halves only nearly touch, unless he's reacting or his costume covers the gap. */
@@ -102,7 +95,7 @@
 
   const tailShape = computed(() => {
     if (pose === 'flop') return 'M66 200C40 206 22 216 4 214';
-    if (mood.value === 'stunned') return 'M66 185C40 190 32 215 36 240';
+    if (mood === 'stunned') return 'M66 185C40 190 32 215 36 240';
     return 'M70 165C40 160 30 135 34 108';
   });
   const headPlace = computed(() => (pose === 'flop' ? 'translate(34 98) rotate(6)' : undefined));

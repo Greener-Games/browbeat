@@ -15,7 +15,7 @@
 - Decks live in `src/data/decks/`, one file each, and are grouped in `src/data/series.ts`.
 - Rules for giving clues live in `src/data/rules.ts`. Decks only list rule ids; never write rule wording into a deck or a view.
 - The look is "The Gap": two halves that nearly touch. In the results list, `GapDisc.vue` is whole for a right answer and split for a pass. Red always means pass and blue always means correct.
-- The mascot is a red and blue sausage dog who is also the timer. Read `docs/MASCOT.md` before drawing him, dressing him or giving him a new reaction. Every deck needs a costume in `src/data/costumes.ts`, and every rule needs an act in `src/data/dogMoods.ts`.
+- The mascot is a red and blue sausage dog who is also the timer. Read `docs/MASCOT.md` before drawing him, dressing him or giving him a new reaction. Every deck needs a costume in `src/data/costumes.ts`. Only the deck changes how he looks, never the clue rule.
 
 ---
 

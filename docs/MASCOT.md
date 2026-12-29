@@ -2,12 +2,13 @@
 
 A cartoon sausage dog, red at the back and blue at the front. He doesn't have a name yet, so the code calls him the dog.
 
-To see every costume, reaction and rule on one page, run `npm run dev` and open `/mascot`. That page is left out of the real build.
+To see every costume and reaction on one page, run `npm run dev` and open `/mascot`. That page is left out of the real build.
 
 ## Who he is
 
 - **One dog who dresses up.** Each deck gets a costume, never a different animal or a second character.
-- **He joins in.** He's the timer, he reacts to answers, and he acts out the clue rules. Before adding him somewhere new, give him a job to do there.
+- **Only the deck changes his look.** The clue rule never does, because two themes at once compete.
+- **He joins in.** He's the timer, and he reacts to answers. Before adding him somewhere new, give him a job to do there.
 - **Eager and a bit hopeless.** He's thrilled by a right answer and crushed by a pass. He's never smug, and never laughs at the players.
 - **He doesn't talk.** The words on screen belong to the game.
 
@@ -26,32 +27,30 @@ To see every costume, reaction and rule on one page, run `npm run dev` and open 
 | Screen  | What he does                                                                |
 | ------- | --------------------------------------------------------------------------- |
 | Home    | Is the logo, with the name along his body                                   |
-| Setup   | Wears the deck's costume and acts out the chosen rule                       |
+| Setup   | Wears the deck's costume                                                    |
 | Play    | Is the timer: starts very long, shrinks towards his head, panics at 10      |
 | Got it  | Leaps, ears flying                                                          |
 | Pass    | Flops flat on the floor                                                     |
 | Time up | A stunned little stub                                                       |
 | Results | Flat out for 0, pleased for a score, crowned for one right every 10 seconds |
 
-While playing, he keeps the face for the rule in play (a zipped mouth for No talking) until he panics.
-
 ## Where the code lives
 
-| File                                | What's in it                                        |
-| ----------------------------------- | --------------------------------------------------- |
-| `src/components/dog/SausageDog.vue` | His body, poses, stretching and movement            |
-| `src/components/dog/DogHead.vue`    | His face and ears                                   |
-| `src/components/dog/DogLeg.vue`     | A leg, with or without a boot                       |
-| `src/data/costumes.ts`              | A costume for each deck, and the winner's crown     |
-| `src/data/dogMoods.ts`              | His moods, and how he acts out each rule            |
-| `src/views/MascotView.vue`          | The `/mascot` preview page                          |
-| `tests/mascot.test.ts`              | Fails if a deck has no costume or a rule has no act |
+| File                                | What's in it                                    |
+| ----------------------------------- | ----------------------------------------------- |
+| `src/components/dog/SausageDog.vue` | His body, poses, stretching and movement        |
+| `src/components/dog/DogHead.vue`    | His face and ears                               |
+| `src/components/dog/DogLeg.vue`     | A leg, with or without a boot                   |
+| `src/data/costumes.ts`              | A costume for each deck, and the winner's crown |
+| `src/data/dogMoods.ts`              | His moods                                       |
+| `src/views/MascotView.vue`          | The `/mascot` preview page                      |
+| `tests/mascot.test.ts`              | Fails if a deck has no costume                  |
 
 The main props on `SausageDog`:
 
 - `costume`: usually `COSTUMES[deck.id]`.
 - `mood` and `pose`: his face and his body.
-- `acting`: a rule id. Replaces `mood`, and shows props such as a speech bubble or cup of tea.
+- `with-prop`: also shows what goes beside him, such as a cup of tea.
 - `red` and `blue`: extra length for each half. 50 and 0 is his normal size, and -28 and 0 is the stub.
 - `view`: the part of the drawing to show, as x, y, width, height.
 
@@ -95,10 +94,6 @@ Everything is drawn on one grid, with x going right and y going down. His front 
 ## Adding a mood
 
 Add its name to `DogMood` and its face to `DOG_FACES` in `src/data/dogMoods.ts`. A new kind of eyes or mouth also needs drawing in `DogHead.vue`.
-
-## Adding a rule
-
-Add its act to `RULE_ACTS`: a mood, plus a `prop` beside his head or a `disguise` over his face if the mood isn't enough. It has to work on top of any costume.
 
 ## Adding a pose
 

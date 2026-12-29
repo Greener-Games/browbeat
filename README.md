@@ -50,7 +50,7 @@ tests/          Vitest
 
 ### Rules
 
-Rules are the ways to give clues, such as No talking or Hum it. They live in `src/data/rules.ts`. Each deck lists the ones that suit its cards in `rules`, with its default first, and the setup screen only offers a choice when there's more than one. To add a rule, add its id to `RuleId` in `src/types/game.ts`, its wording to `RULES`, and how the mascot acts it out to `RULE_ACTS` in `src/data/dogMoods.ts`.
+Rules are the ways to give clues, such as No talking or Hum it. They live in `src/data/rules.ts`. Each deck lists the ones that suit its cards in `rules`, with its default first, and the setup screen only offers a choice when there's more than one. To add a rule, add its id to `RuleId` in `src/types/game.ts` and its wording to `RULES`.
 
 ### Adding a deck
 

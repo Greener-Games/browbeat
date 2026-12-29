@@ -16,7 +16,7 @@
       </button>
     </nav>
 
-    <SausageDog class="mascot" :costume="COSTUMES[deck.id]" :acting="rule" />
+    <SausageDog class="mascot" :costume="COSTUMES[deck.id]" with-prop />
 
     <h1 ref="heading" tabindex="-1">{{ deck.name }}</h1>
     <p class="intro">{{ deck.cards.length }} cards. New ones come up first.</p>

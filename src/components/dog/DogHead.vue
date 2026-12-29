@@ -19,11 +19,6 @@
     <g class="eyes" :class="{ 'can-blink': face.eyes === 'open' }">
       <g v-for="x in EYES" :key="x">
         <path v-if="face.eyes === 'happy'" class="lid" :d="`M${x - 12} 80Q${x} 60 ${x + 12} 80`" />
-        <path
-          v-else-if="face.eyes === 'shut'"
-          class="lid"
-          :d="`M${x - 11} 74Q${x} 86 ${x + 11} 74`"
-        />
         <template v-else>
           <circle class="white" :cx="x" cy="76" :r="face.eyes === 'wide' ? 17 : 14" />
           <circle
@@ -59,7 +54,6 @@
     sad: 'M286 121Q302 109 320 119',
     flat: 'M286 117H320',
     pant: 'M284 118H322',
-    zip: 'M280 117H324M286 111V123M297 111V123M308 111V123M319 111V123',
   };
 
   const face = computed(() => DOG_FACES[props.mood]);

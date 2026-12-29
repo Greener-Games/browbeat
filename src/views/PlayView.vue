@@ -99,7 +99,7 @@
   import { leaveStage, lockLandscape, releaseLandscape } from '@/services/motion.service';
   import { scoreOf } from '@/services/round.service';
   import { COSTUMES } from '@/data/costumes';
-  import { RULE_ACTS, type DogMood } from '@/data/dogMoods';
+  import type { DogMood } from '@/data/dogMoods';
   import { RULES } from '@/data/rules';
   import { useGameStore } from '@/stores/game.store';
   import { useSettingsStore } from '@/stores/settings.store';
@@ -109,8 +109,7 @@
   const settings = useSettingsStore();
   // The route guard only lets this screen open once a deck is chosen.
   const deck = game.deck!;
-  const ruleId = game.ruleFor(deck);
-  const rule = RULES[ruleId];
+  const rule = RULES[game.ruleFor(deck)];
   const costume = COSTUMES[deck.id];
 
   /** He is the timer: this long at the start, and a stub when time is up. */
@@ -151,9 +150,8 @@
     const extra = FULL_STRETCH * Math.max(0, 1 - timeGone.value) - 14;
     return { red: 50 + extra, blue: extra };
   });
-  /** Holds the face for the rule in play, as a reminder, until time gets tight. */
   const timerMood = computed<DogMood>(() =>
-    secondsLeft.value <= PANIC_SECONDS ? 'panic' : RULE_ACTS[ruleId].mood,
+    secondsLeft.value <= PANIC_SECONDS ? 'panic' : 'calm',
   );
 
   const stageState = computed(() => verdict.value ?? round.value.phase);
