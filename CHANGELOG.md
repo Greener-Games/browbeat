@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/Greener-Games/browbeat/compare/v1.4.0...v1.4.1) (2026-12-29)
+
+### Bug Fixes
+
+- dress the mascot for the deck only, not the clue rule ([9db5834](https://github.com/Greener-Games/browbeat/commit/9db5834b16ebc3a9f75658c7f1c3a029973ab0d4))
+
 # [1.4.0](https://github.com/Greener-Games/browbeat/compare/v1.3.0...v1.4.0) (2026-12-27)
 
 ### Features
